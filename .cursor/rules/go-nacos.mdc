@@ -1,0 +1,14 @@
+---
+description: go-nacos 库修改约定（配置下载/监听/落盘，env 例外库）
+globs:
+  - "go-nacos/**/*"
+---
+
+# go-nacos
+
+事实源 [CLAUDE.md](../../CLAUDE.md)；通用规范 [docs/GO_LIBS.md](../../../docs/GO_LIBS.md)。
+
+- 入口：`NewClient` / `NewClientWithAPI`（测试注入契约）/ `Download` / Watch / `LoadConfigFromEnvAndMeta` / `ShouldSkip`。
+- 文档化例外：可读 `NACOS_*` env（仅 meta/skip）；其余无 viper/Fatal/单例。
+- 落盘：原子写 + 文件权限 + MD5 去重，是 demo 启动契约。
+- 变更走 CHANGELOG + 提醒打 tag；测试不连真实 Nacos。
