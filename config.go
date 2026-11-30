@@ -23,6 +23,13 @@ type Config struct {
 	PollTime    time.Duration
 	Timeout     time.Duration
 	Scheme      string
+	// LoadCacheAtStart controls whether the Nacos SDK loads on-disk cache before
+	// contacting the server. Default false (NotLoadCacheAtStart) so stale local
+	// cache cannot override fresh remote config at process start.
+	LoadCacheAtStart bool
+	// OnChangeError is invoked when a Watch onChange callback returns an error.
+	// Optional; when nil, errors are still recorded on the Client via LastWatchError.
+	OnChangeError func(err error)
 }
 
 // DefaultConfig returns library defaults for optional timing fields.

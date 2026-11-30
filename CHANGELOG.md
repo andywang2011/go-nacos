@@ -9,6 +9,15 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-30
+
+
+### Added
+
+- `Config.LoadCacheAtStart` (default false → SDK `NotLoadCacheAtStart`).
+- `Config.OnChangeError` callback and `Client.LastWatchError` when Watch `onChange` returns an error.
+
+
 ## [0.2.0] - 2026-11-07
 
 ### Breaking

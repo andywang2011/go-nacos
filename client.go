@@ -41,6 +41,9 @@ type Client struct {
 	mu      sync.Mutex
 	closed  bool
 	watches map[*watch]struct{}
+
+	errMu        sync.Mutex
+	lastWatchErr error
 }
 
 // NewClient creates a Nacos config client.
@@ -126,7 +129,16 @@ func (c *Client) Watch(ctx context.Context, onChange func(content []byte) error)
 			if w.stopped.Load() {
 				return
 			}
-			_ = onChange([]byte(data))
+			if err := onChange([]byte(data)); err != nil {
+				// Use errMu (not c.mu): ListenConfig may invoke OnChange while
+				// Watch still holds c.mu.
+				c.errMu.Lock()
+				c.lastWatchErr = err
+				c.errMu.Unlock()
+				if c.cfg.OnChangeError != nil {
+					c.cfg.OnChangeError(err)
+				}
+			}
 		},
 	}
 
@@ -171,6 +183,17 @@ func (c *Client) stopWatch(w *watch) error {
 		return fmt.Errorf("nacos: cancel listen config: %w", err)
 	}
 	return nil
+}
+
+// LastWatchError returns the most recent error returned by a Watch onChange
+// callback, or nil when none have failed.
+func (c *Client) LastWatchError() error {
+	if c == nil {
+		return nil
+	}
+	c.errMu.Lock()
+	defer c.errMu.Unlock()
+	return c.lastWatchErr
 }
 
 // Close cancels every active watch via CancelListenConfig. It is safe to call
@@ -223,7 +246,7 @@ func newConfigAPI(cfg Config) (config_client.IConfigClient, error) {
 		Password:            cfg.Password,
 		TimeoutMs:           uint64(cfg.Timeout.Milliseconds()),
 		BeatInterval:        int64(cfg.PollTime.Milliseconds()),
-		NotLoadCacheAtStart: true,
+		NotLoadCacheAtStart: !cfg.LoadCacheAtStart,
 		LogLevel:            "info",
 	}
 	api, err := clients.NewConfigClient(vo.NacosClientParam{

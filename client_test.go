@@ -186,6 +186,23 @@ func TestClient_Watch_ListenError(t *testing.T) {
 	}
 }
 
+func TestClient_Watch_OnChangeError(t *testing.T) {
+	boom := errors.New("apply failed")
+	var reported error
+	cfg := validConfig()
+	cfg.OnChangeError = func(err error) { reported = err }
+	c, _ := NewClientWithAPI(cfg, &mockConfigAPI{})
+	if err := c.Watch(context.Background(), func([]byte) error { return boom }); err != nil {
+		t.Fatal(err)
+	}
+	if !errors.Is(c.LastWatchError(), boom) {
+		t.Fatalf("LastWatchError = %v", c.LastWatchError())
+	}
+	if !errors.Is(reported, boom) {
+		t.Fatalf("OnChangeError = %v", reported)
+	}
+}
+
 func TestClient_Close_CancelsListeners(t *testing.T) {
 	api := &mockConfigAPI{noCallback: true}
 	c, _ := NewClientWithAPI(validConfig(), api)
