@@ -10,4 +10,7 @@ const (
 	EnvUsername  = "NACOS_USERNAME"
 	EnvPassword  = "NACOS_PASSWORD"
 	EnvSkip      = "NACOS_SKIP"
+	// EnvScheme selects the server scheme ("https" or "http"). Unset means https;
+	// plaintext http must be requested explicitly.
+	EnvScheme = "NACOS_SCHEME"
 )

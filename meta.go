@@ -78,6 +78,8 @@ func LoadConfigFromEnvAndMeta(metaPath, namespace string) (Config, error) {
 		Group:       meta.Group,
 		PollTime:    meta.PollTime,
 		Timeout:     meta.Timeout,
+		// Empty selects https; plaintext needs an explicit NACOS_SCHEME=http.
+		Scheme: os.Getenv(EnvScheme),
 	}
 	return cfg, cfg.Validate()
 }

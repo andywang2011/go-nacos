@@ -9,6 +9,11 @@
 
 ## [Unreleased]
 
+### Security
+
+- Default scheme is now `https` (S-063). `DefaultConfig().Scheme` and an empty `Config.Scheme` resolve to `https`; plaintext requires an explicit `Scheme: "http"`. `Validate` lower-cases/trims the scheme and rejects anything other than `http` / `https`.
+- `LoadConfigFromEnvAndMeta` reads the new `NACOS_SCHEME` (`EnvScheme`). Unset means https. Behavior change: deployments that relied on the implicit `http` must set `NACOS_SCHEME=http` (or `Scheme: "http"`).
+
 ## [0.2.2] - 2026-11-30
 
 
