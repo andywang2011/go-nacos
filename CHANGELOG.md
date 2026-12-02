@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `WriteConfigFile` is now atomic (S-064): content goes to a temp file in the same directory, is fsynced, and is renamed over the target (mode 0600), then read back and compared. Readers (for example a viper watcher) no longer see an empty or torn file. The `flock` build-tagged helpers (`write_lock.go`, `write_nolock.go`) were removed. With two concurrent writers of different content the last one wins and the earlier call may report an MD5 mismatch.
+
 ### Security
 
 - Default scheme is now `https` (S-063). `DefaultConfig().Scheme` and an empty `Config.Scheme` resolve to `https`; plaintext requires an explicit `Scheme: "http"`. `Validate` lower-cases/trims the scheme and rejects anything other than `http` / `https`.
