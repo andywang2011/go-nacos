@@ -5,7 +5,7 @@ Testable Nacos configuration client: download remote YAML, watch changes, and wr
 ## Install
 
 ```bash
-go get github.com/andywang2011/go-nacos@v0.1.0
+go get github.com/andywang2011/go-nacos@latest
 ```
 
 ### Server requirements
