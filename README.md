@@ -8,7 +8,7 @@ Testable Nacos configuration client: download remote YAML, watch changes, and wr
 go get github.com/andywang2011/go-nacos@v0.1.0
 ```
 
-## Server requirements
+### Server requirements
 
 Nacos 2.x or later. Besides the HTTP port, the gRPC port (HTTP port + 1000, or `Config.GrpcPort`) must be reachable. With the default `https` scheme the gRPC channel uses TLS too.
 
