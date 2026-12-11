@@ -3,6 +3,7 @@ package nacos
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -22,10 +23,17 @@ type Config struct {
 	Group       string
 	PollTime    time.Duration
 	Timeout     time.Duration
-	Scheme      string
+	// Scheme is the server URL scheme: "https" or "http". Empty means "https".
+	// Plaintext "http" sends the username, password and the downloaded
+	// configuration in clear text and must be requested explicitly.
+	Scheme string
 	// LoadCacheAtStart controls whether the Nacos SDK loads on-disk cache before
 	// contacting the server. Default false (NotLoadCacheAtStart) so stale local
 	// cache cannot override fresh remote config at process start.
+	// GrpcPort is the server's gRPC port; 0 means Port+1000.
+	GrpcPort uint64
+	// TLSCAFile optionally names the CA that signed the server certificate.
+	TLSCAFile        string
 	LoadCacheAtStart bool
 	// OnChangeError is invoked when a Watch onChange callback returns an error.
 	// Optional; when nil, errors are still recorded on the Client via LastWatchError.
@@ -37,7 +45,7 @@ func DefaultConfig() Config {
 	return Config{
 		PollTime: DefaultPollTime,
 		Timeout:  DefaultTimeout,
-		Scheme:   "http",
+		Scheme:   "https",
 	}
 }
 
@@ -58,8 +66,13 @@ func (c *Config) Validate() error {
 	if c.Timeout <= 0 {
 		c.Timeout = DefaultTimeout
 	}
-	if c.Scheme == "" {
-		c.Scheme = "http"
+	switch scheme := strings.ToLower(strings.TrimSpace(c.Scheme)); scheme {
+	case "":
+		c.Scheme = "https"
+	case "https", "http":
+		c.Scheme = scheme
+	default:
+		return fmt.Errorf("nacos: scheme must be %q or %q, got %q", "https", "http", c.Scheme)
 	}
 	return nil
 }
