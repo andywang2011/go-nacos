@@ -81,6 +81,12 @@ func LoadConfigFromEnvAndMeta(metaPath, namespace string) (Config, error) {
 		// Empty selects https; plaintext needs an explicit NACOS_SCHEME=http.
 		Scheme: os.Getenv(EnvScheme),
 	}
+	cfg.TLSCAFile = os.Getenv(EnvTLSCAFile)
+	if v := os.Getenv(EnvGrpcPort); v != "" {
+		if cfg.GrpcPort, err = strconv.ParseUint(v, 10, 64); err != nil {
+			return Config{}, fmt.Errorf("nacos: invalid %s: %w", EnvGrpcPort, err)
+		}
+	}
 	return cfg, cfg.Validate()
 }
 

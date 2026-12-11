@@ -30,6 +30,10 @@ type Config struct {
 	// LoadCacheAtStart controls whether the Nacos SDK loads on-disk cache before
 	// contacting the server. Default false (NotLoadCacheAtStart) so stale local
 	// cache cannot override fresh remote config at process start.
+	// GrpcPort is the server's gRPC port; 0 means Port+1000.
+	GrpcPort uint64
+	// TLSCAFile optionally names the CA that signed the server certificate.
+	TLSCAFile        string
 	LoadCacheAtStart bool
 	// OnChangeError is invoked when a Watch onChange callback returns an error.
 	// Optional; when nil, errors are still recorded on the Client via LastWatchError.

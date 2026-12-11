@@ -9,6 +9,14 @@
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- Moved to `nacos-sdk-go/v2` (v2.3.6). The server must be Nacos 2.x or later and its gRPC port (`Port+1000`, or `Config.GrpcPort` / `NACOS_GRPC_PORT`) reachable. With the `https` scheme (the default) the gRPC channel uses TLS as well, so enable TLS on the server's gRPC port or set `NACOS_SCHEME=http` on a trusted network. `NewClientWithAPI` now takes the v2 `vo` types.
+
+### Added
+
+- `Config.GrpcPort`, `Config.TLSCAFile` and the `NACOS_GRPC_PORT` / `NACOS_TLS_CA_FILE` variables. `Close` shuts the SDK connection down.
+
 ### Fixed
 
 - `WriteConfigFile` is now atomic (S-064): content goes to a temp file in the same directory, is fsynced, and is renamed over the target (mode 0600), then read back and compared. Readers (for example a viper watcher) no longer see an empty or torn file. The `flock` build-tagged helpers (`write_lock.go`, `write_nolock.go`) were removed. With two concurrent writers of different content the last one wins and the earlier call may report an MD5 mismatch.

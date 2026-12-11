@@ -8,10 +8,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/nacos-group/nacos-sdk-go/clients"
-	"github.com/nacos-group/nacos-sdk-go/clients/config_client"
-	"github.com/nacos-group/nacos-sdk-go/common/constant"
-	"github.com/nacos-group/nacos-sdk-go/vo"
+	"github.com/nacos-group/nacos-sdk-go/v2/clients"
+	"github.com/nacos-group/nacos-sdk-go/v2/clients/config_client"
+	"github.com/nacos-group/nacos-sdk-go/v2/common/constant"
+	"github.com/nacos-group/nacos-sdk-go/v2/vo"
 )
 
 type configAPI interface {
@@ -203,6 +203,7 @@ func (c *Client) Close() error {
 		return nil
 	}
 	c.mu.Lock()
+	wasClosed := c.closed
 	c.closed = true
 	active := make([]*watch, 0, len(c.watches))
 	for w := range c.watches {
@@ -215,6 +216,10 @@ func (c *Client) Close() error {
 		if err := c.stopWatch(w); err != nil {
 			errs = append(errs, err)
 		}
+	}
+	// The SDK keeps a gRPC connection and goroutines until told to close.
+	if sdk, ok := c.api.(interface{ CloseClient() }); ok && !wasClosed {
+		sdk.CloseClient()
 	}
 	return errors.Join(errs...)
 }
@@ -231,27 +236,37 @@ func sleepContext(ctx context.Context, d time.Duration) error {
 	}
 }
 
-func newConfigAPI(cfg Config) (config_client.IConfigClient, error) {
-	serverConfigs := []constant.ServerConfig{
-		*constant.NewServerConfig(
-			cfg.Address,
-			cfg.Port,
-			constant.WithContextPath("/nacos"),
-			constant.WithScheme(cfg.Scheme),
-		),
-	}
-	clientConfig := constant.ClientConfig{
+// sdkConfig maps Config onto the SDK. Config traffic goes over gRPC, whose TLS
+// switch is separate from the HTTP scheme, so it is tied to the scheme here.
+func sdkConfig(cfg Config) (constant.ClientConfig, constant.ServerConfig) {
+	server := constant.NewServerConfig(
+		cfg.Address,
+		cfg.Port,
+		constant.WithContextPath("/nacos"),
+		constant.WithScheme(cfg.Scheme),
+	)
+	server.GrpcPort = cfg.GrpcPort
+	client := constant.ClientConfig{
 		NamespaceId:         cfg.NamespaceID,
 		Username:            cfg.Username,
 		Password:            cfg.Password,
 		TimeoutMs:           uint64(cfg.Timeout.Milliseconds()),
-		BeatInterval:        int64(cfg.PollTime.Milliseconds()),
+		BeatInterval:        cfg.PollTime.Milliseconds(),
 		NotLoadCacheAtStart: !cfg.LoadCacheAtStart,
 		LogLevel:            "info",
+		TLSCfg:              constant.TLSConfig{Appointed: true, Enable: cfg.Scheme != "http"},
 	}
+	if client.TLSCfg.Enable {
+		client.TLSCfg.CaFile = cfg.TLSCAFile
+	}
+	return client, *server
+}
+
+func newConfigAPI(cfg Config) (config_client.IConfigClient, error) {
+	clientConfig, serverConfig := sdkConfig(cfg)
 	api, err := clients.NewConfigClient(vo.NacosClientParam{
 		ClientConfig:  &clientConfig,
-		ServerConfigs: serverConfigs,
+		ServerConfigs: []constant.ServerConfig{serverConfig},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("nacos: create client: %w", err)
