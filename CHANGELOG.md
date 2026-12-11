@@ -9,6 +9,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Changed (breaking)
 
 - Moved to `nacos-sdk-go/v2` (v2.3.6). The server must be Nacos 2.x or later and its gRPC port (`Port+1000`, or `Config.GrpcPort` / `NACOS_GRPC_PORT`) reachable. With the `https` scheme (the default) the gRPC channel uses TLS as well, so enable TLS on the server's gRPC port or set `NACOS_SCHEME=http` on a trusted network. `NewClientWithAPI` now takes the v2 `vo` types.
