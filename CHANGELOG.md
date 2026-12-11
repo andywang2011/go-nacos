@@ -9,6 +9,12 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-12
+
+### Security
+
+- `golang.org/x/net` 0.64.0 and `google.golang.org/grpc` 1.85.0, fixing seven reported vulnerabilities. The `go` directive is now 1.27.5.
+
 ## [0.3.0] - 2026-12-11
 
 ### Changed (breaking)
