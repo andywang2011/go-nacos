@@ -5,7 +5,7 @@
 
 ## 定位
 
-- 独立 module `github.com/andywang2011/go-nacos`：Nacos 配置下载与监听，落盘本地 YAML + MD5 校验。
+- 独立 module `github.com/andywang2011/go-nacos`：Nacos 配置下载与监听，落盘本地 YAML + 回读校验。
 - 不依赖其他 go-*；消费方：go-app-kit（bootstrap）、全部 demo-* 启动链路。
 - 已发布 v0.2.0。
 
@@ -21,21 +21,21 @@ go doc .
 | 入口 | 说明 |
 |---|---|
 | `NewClient(cfg) (*Client, error)` / `NewClientWithAPI(cfg, api)` | 后者注入 configAPI 供单测 |
-| `Download` / Watch | 拉取配置 + 监听变更，落盘 YAML + MD5 校验 |
+| `Download` / Watch | 拉取配置 + 监听变更，落盘 YAML + 回读校验 |
 | `LoadMetaFromYAML(path, namespace)` / `Meta.Apply(cfg)` | 本地 meta 文件 → data_id/group/超时 |
 | `write*.go` | 落盘写锁（write_lock / write_nolock） |
 
 ## 设计约束（doc.go 为事实源）
 
 - **不读环境变量**（v0.4 起；原 `NACOS_*` 读取已移到调用方，见 go-app-kit/bootstrap）；无 viper / 无 `Fatal` / 无包级单例。
-- 落盘原子写 + 权限校验（write_perm_test）；MD5 防重复写。
+- 落盘原子写 + 权限校验（write_perm_test）；回读比对防写坏。
 - `NewClientWithAPI` 是测试契约，勿删。
 
 ## 改库规则
 
 - 下载/监听/落盘行为是 demo 启动链路契约，变更 = 高风险 → CHANGELOG + 提醒人打 tag；破坏性 → major。
 - 不碰应用侧 go.mod、不加 replace。
-- 测试：注入 configAPI（NewClientWithAPI）覆盖下载/监听/落盘/权限/MD5，不连真实 Nacos。
+- 测试：注入 configAPI（NewClientWithAPI）覆盖下载/监听/落盘/权限/回读校验，不连真实 Nacos。
 - README 仅四段；Quick start 与 `example_test.go` 逐字一致；导出标识符英文 godoc。
 
 ## 文档索引

@@ -250,7 +250,7 @@ func sdkConfig(cfg Config) (constant.ClientConfig, constant.ServerConfig) {
 		NamespaceId:         cfg.NamespaceID,
 		Username:            cfg.Username,
 		Password:            cfg.Password,
-		TimeoutMs:           uint64(cfg.Timeout.Milliseconds()),
+		TimeoutMs:           uint64(cfg.Timeout.Milliseconds()), //nolint:gosec // G115: Config.Validate/defaults guarantee Timeout > 0
 		BeatInterval:        cfg.PollTime.Milliseconds(),
 		NotLoadCacheAtStart: !cfg.LoadCacheAtStart,
 		LogLevel:            "info",

@@ -41,12 +41,6 @@ func TestLoadMetaFromYAML_MissingNamespace(t *testing.T) {
 	}
 }
 
-func Test_md5Hex(t *testing.T) {
-	if md5Hex([]byte("hello")) != "5d41402abc4b2a76b9719d911017c592" {
-		t.Fatal("md5 mismatch")
-	}
-}
-
 func TestWriteConfigFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "conf.yaml")

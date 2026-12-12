@@ -1,14 +1,13 @@
 package nacos
 
 import (
-	"crypto/md5"
-	"encoding/hex"
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
 )
 
-// WriteConfigFile atomically replaces path with content and verifies MD5 after
+// WriteConfigFile atomically replaces path with content and verifies the content after
 // read-back.
 //
 // The content is written to a temporary file in the same directory, flushed to
@@ -21,12 +20,12 @@ func WriteConfigFile(path string, content []byte) error {
 	if err := replaceFile(path, content); err != nil {
 		return fmt.Errorf("nacos: write config: %w", err)
 	}
-	readBack, err := os.ReadFile(path)
+	readBack, err := os.ReadFile(path) //nolint:gosec // G304: path is the caller-chosen config file
 	if err != nil {
 		return fmt.Errorf("nacos: read back config: %w", err)
 	}
-	if md5Hex(content) != md5Hex(readBack) {
-		return fmt.Errorf("nacos: config md5 mismatch after write")
+	if !bytes.Equal(content, readBack) {
+		return fmt.Errorf("nacos: config content mismatch after write")
 	}
 	return nil
 }
@@ -72,15 +71,10 @@ func replaceFile(path string, content []byte) (err error) {
 // syncDir flushes the directory entry so the rename survives a crash. It is
 // best effort: some platforms cannot fsync a directory.
 func syncDir(dir string) {
-	d, err := os.Open(dir)
+	d, err := os.Open(dir) //nolint:gosec // G304: dir is the parent of the caller-chosen config file
 	if err != nil {
 		return
 	}
 	_ = d.Sync()
 	_ = d.Close()
-}
-
-func md5Hex(b []byte) string {
-	sum := md5.Sum(b)
-	return hex.EncodeToString(sum[:])
 }

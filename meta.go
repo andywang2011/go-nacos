@@ -21,7 +21,7 @@ func LoadMetaFromYAML(path, namespace string) (Meta, error) {
 	if namespace == "" {
 		return Meta{}, fmt.Errorf("nacos: namespace is required")
 	}
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // G304: path is the caller-chosen meta file
 	if err != nil {
 		return Meta{}, fmt.Errorf("nacos: read meta file %q: %w", path, err)
 	}

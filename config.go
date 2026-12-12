@@ -8,8 +8,10 @@ import (
 )
 
 const (
+	// DefaultPollTime is the default interval between config polls.
 	DefaultPollTime = 30 * time.Second
-	DefaultTimeout  = 15 * time.Second
+	// DefaultTimeout is the default timeout for Nacos requests.
+	DefaultTimeout = 15 * time.Second
 )
 
 // Config holds Nacos connection and target config item settings.

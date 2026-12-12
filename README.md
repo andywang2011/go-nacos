@@ -1,6 +1,6 @@
 # go-nacos
 
-Testable Nacos configuration client: download remote YAML, watch changes, and write local config files with MD5 verification.
+Testable Nacos configuration client: download remote YAML, watch changes, and write local config files with read-back verification.
 
 ## Install
 

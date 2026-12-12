@@ -14,7 +14,7 @@ description: >-
 ## Hard rules
 
 - 本库是"可读环境变量"的**文档化例外**，但仅限 `NACOS_*`（meta/skip）；扩大读取范围须先改 doc.go 声明。
-- 下载/监听/落盘（原子写 + MD5 + 权限）是 demo 启动契约；`NewClientWithAPI` 注入点勿删。
+- 下载/监听/落盘（原子写 + 回读校验 + 权限）是 demo 启动契约；`NewClientWithAPI` 注入点勿删。
 - 提醒人打 tag；不碰应用侧 go.mod。
 
 ## 流程

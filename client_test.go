@@ -169,7 +169,7 @@ func TestClient_Watch_Validation(t *testing.T) {
 		t.Fatal("nil onChange")
 	}
 	//lint:ignore SA1012 intentional nil context in test
-	if err := c.Watch(nil, func([]byte) error { return nil }); err == nil {
+	if err := c.Watch(nil, func([]byte) error { return nil }); err == nil { //nolint:staticcheck // SA1012: intentional nil context in test
 		t.Fatal("nil ctx")
 	}
 }
