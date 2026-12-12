@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-12
+
 ### Changed
 
 - `WriteConfigFile` now verifies the written file by comparing bytes instead of MD5 digests; the mismatch error reads `config content mismatch after write`.
