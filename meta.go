@@ -3,7 +3,6 @@ package nacos
 import (
 	"fmt"
 	"os"
-	"strconv"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -58,46 +57,15 @@ func LoadMetaFromYAML(path, namespace string) (Meta, error) {
 	return meta, nil
 }
 
-// LoadConfigFromEnvAndMeta builds Config from NACOS_* env vars and a meta YAML file.
-func LoadConfigFromEnvAndMeta(metaPath, namespace string) (Config, error) {
-	meta, err := LoadMetaFromYAML(metaPath, namespace)
-	if err != nil {
-		return Config{}, err
-	}
-	port, err := strconv.ParseUint(os.Getenv(EnvPort), 10, 64)
-	if err != nil || port == 0 {
-		return Config{}, fmt.Errorf("nacos: %s is required", EnvPort)
-	}
-	cfg := Config{
-		Address:     os.Getenv(EnvServer),
-		Port:        port,
-		Username:    os.Getenv(EnvUsername),
-		Password:    os.Getenv(EnvPassword),
-		NamespaceID: namespace,
-		DataID:      meta.DataID,
-		Group:       meta.Group,
-		PollTime:    meta.PollTime,
-		Timeout:     meta.Timeout,
-		// Empty selects https; plaintext needs an explicit NACOS_SCHEME=http.
-		Scheme: os.Getenv(EnvScheme),
-	}
-	cfg.TLSCAFile = os.Getenv(EnvTLSCAFile)
-	if v := os.Getenv(EnvGrpcPort); v != "" {
-		if cfg.GrpcPort, err = strconv.ParseUint(v, 10, 64); err != nil {
-			return Config{}, fmt.Errorf("nacos: invalid %s: %w", EnvGrpcPort, err)
-		}
-	}
-	return cfg, cfg.Validate()
-}
-
-// ShouldSkip reports whether Nacos bootstrap should be skipped.
-func ShouldSkip(skipFlag string) bool {
-	return skipFlag == "Y" || os.Getenv(EnvSkip) == "Y"
-}
-
-// NamespaceFromEnv returns EnvNamespace.
-func NamespaceFromEnv() string {
-	return os.Getenv(EnvNamespace)
+// Apply returns a copy of cfg with the data id, group and timing fields taken
+// from the meta file. Connection settings (address, credentials, scheme, CA)
+// stay the caller's: this package never reads environment variables.
+func (m Meta) Apply(cfg Config) Config {
+	cfg.DataID = m.DataID
+	cfg.Group = m.Group
+	cfg.PollTime = m.PollTime
+	cfg.Timeout = m.Timeout
+	return cfg
 }
 
 func getString(m map[string]any, key string) string {

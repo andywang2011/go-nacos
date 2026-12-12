@@ -22,17 +22,6 @@ func TestConfig_Validate_MissingFields(t *testing.T) {
 	}
 }
 
-func TestShouldSkip(t *testing.T) {
-	t.Setenv(EnvSkip, "")
-	if ShouldSkip("Y") != true {
-		t.Error("flag Y should skip")
-	}
-	t.Setenv(EnvSkip, "Y")
-	if ShouldSkip("N") != true {
-		t.Error("env Y should skip")
-	}
-}
-
 func schemeTestConfig() Config {
 	return Config{
 		Address: "127.0.0.1", Port: 8848, Username: "u", Password: "p",

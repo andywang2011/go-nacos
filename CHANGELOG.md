@@ -1,13 +1,30 @@
 # Changelog
 
+All notable changes to this project will be documented in this file.
 
-## [{ver}] - 2026-11-29
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.4.0] - 2026-12-12
+
+### Removed (BREAKING)
+
+- Environment variable access: `Env*` constants, `LoadConfigFromEnvAndMeta`, `ShouldSkip` and `NamespaceFromEnv`. The library no longer reads any environment variable; callers build `Config` themselves (go-app-kit/bootstrap now owns the `NACOS_*` lookup, with an injectable `Getenv`).
 
 ### Added
 
-- AI agent scaffolding (CLAUDE.md, AGENTS.md, .claude skill, .agents, .cursor rule).
+- `Meta.Apply(cfg)` copies data id, group, poll time and timeout from a meta file onto a caller-built `Config`.
 
-## [Unreleased]
+### Removed
+
+- `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` and the nested `examples/` modules (they used `replace => ../..` and a placeholder `v0.0.0`); the scenarios now live in compile-checked `Example*` functions.
+
+### Changed
+
+- `go` directive raised to 1.27.5.
+- Added `ExampleClient_Watch`.
 
 ## [0.3.1] - 2026-12-12
 
@@ -36,12 +53,10 @@
 
 ## [0.2.2] - 2026-11-30
 
-
 ### Added
 
 - `Config.LoadCacheAtStart` (default false → SDK `NotLoadCacheAtStart`).
 - `Config.OnChangeError` callback and `Client.LastWatchError` when Watch `onChange` returns an error.
-
 
 ## [0.2.0] - 2026-11-07
 
@@ -60,8 +75,6 @@
 ### Changed
 
 - CI uses go-version-file; added race, staticcheck, govulncheck, golangci-lint (gosec).
-
-
 
 - `Watch(ctx)` is cancellable: the listener is cancelled via `CancelListenConfig` when ctx is done.
 - New `Client.Close` cancels all active listeners.

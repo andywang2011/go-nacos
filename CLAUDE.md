@@ -22,13 +22,12 @@ go doc .
 |---|---|
 | `NewClient(cfg) (*Client, error)` / `NewClientWithAPI(cfg, api)` | 后者注入 configAPI 供单测 |
 | `Download` / Watch | 拉取配置 + 监听变更，落盘 YAML + MD5 校验 |
-| `LoadConfigFromEnvAndMeta(metaPath, namespace)` / `LoadMetaFromYAML` | meta 加载 |
-| `NamespaceFromEnv` / `ShouldSkip` | 环境判定（**本库是文档化例外：可读 `NACOS_*` 环境变量**，K8s sidecar / 本地 skip） |
+| `LoadMetaFromYAML(path, namespace)` / `Meta.Apply(cfg)` | 本地 meta 文件 → data_id/group/超时 |
 | `write*.go` | 落盘写锁（write_lock / write_nolock） |
 
 ## 设计约束（doc.go 为事实源）
 
-- **例外声明**：可读 `NACOS_*` 环境变量（仅 meta/skip 场景）；其余遵守无 viper / 无 `Fatal` / 无包级单例。
+- **不读环境变量**（v0.4 起；原 `NACOS_*` 读取已移到调用方，见 go-app-kit/bootstrap）；无 viper / 无 `Fatal` / 无包级单例。
 - 落盘原子写 + 权限校验（write_perm_test）；MD5 防重复写。
 - `NewClientWithAPI` 是测试契约，勿删。
 
@@ -41,4 +40,4 @@ go doc .
 
 ## 文档索引
 
-[doc.go](doc.go) · [README.md](README.md) · [CHANGELOG.md](CHANGELOG.md) · [examples/](examples/) · [../docs/GO_LIBS.md](../docs/GO_LIBS.md)
+[doc.go](doc.go) · [README.md](README.md) · [CHANGELOG.md](CHANGELOG.md) · example_test.go · [../docs/GO_LIBS.md](../docs/GO_LIBS.md)

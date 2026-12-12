@@ -7,12 +7,14 @@ import (
 )
 
 func ExampleNewClient() {
-	if nacos.ShouldSkip("") {
-		return
-	}
-	cfg, err := nacos.LoadConfigFromEnvAndMeta("./config/nacos.yaml", nacos.NamespaceFromEnv())
-	if err != nil {
-		return
+	cfg := nacos.Config{
+		Address:     "nacos.example.com",
+		Port:        8848,
+		Username:    "app",
+		Password:    "from-your-secret-store",
+		NamespaceID: "prod",
+		DataID:      "app.yaml",
+		Group:       "DEFAULT_GROUP",
 	}
 	client, err := nacos.NewClient(cfg)
 	if err != nil {

@@ -62,3 +62,18 @@ func TestWriteConfigFile(t *testing.T) {
 		t.Fatalf("content = %q", got)
 	}
 }
+
+func TestMetaApply(t *testing.T) {
+	m := Meta{DataID: "app.yaml", Group: "g", PollTime: 3 * time.Second, Timeout: 5 * time.Second}
+	base := Config{Address: "nacos.example", Port: 8848, Username: "u", Password: "p", NamespaceID: "ns1"}
+	got := m.Apply(base)
+	if got.DataID != "app.yaml" || got.Group != "g" || got.PollTime != 3*time.Second || got.Timeout != 5*time.Second {
+		t.Fatalf("apply = %+v", got)
+	}
+	if got.Address != "nacos.example" || got.Password != "p" || got.NamespaceID != "ns1" {
+		t.Fatalf("connection fields changed: %+v", got)
+	}
+	if base.DataID != "" {
+		t.Fatalf("input mutated: %+v", base)
+	}
+}
